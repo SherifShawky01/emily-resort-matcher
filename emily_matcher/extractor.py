@@ -122,7 +122,7 @@ def _parse_price(text: str, currency: str) -> Decimal:
 def _images(card: Tag) -> list[str]:
     found: list[str] = []
     for image in card.select("img"):
-        for attribute in ("src", "data-src", "data-lazy-src"):
+        for attribute in ("src", "data-emily-src", "data-src", "data-lazy-src"):
             value = image.get(attribute)
             if isinstance(value, str) and value.startswith(("https://", "http://")) and value not in found:
                 found.append(value)

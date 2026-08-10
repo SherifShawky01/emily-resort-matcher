@@ -49,6 +49,53 @@ def build_booking_url(request: SearchRequest) -> str:
     return f"{BOOKING_BASE_URL}?{urlencode(params)}"
 
 
+def _hydrate_gallery_images(page: object) -> None:
+    """Visit each public carousel slide so lazy image URLs enter rendered HTML."""
+
+    room_blocks = page.locator("section.RoomResultBlock")  # type: ignore[attr-defined]
+    for room_index in range(room_blocks.count()):
+        block = room_blocks.nth(room_index)
+        images = block.locator('img[alt^="Room"]')
+        image_count = images.count()
+        next_button = block.locator("button.SpringImageCarousel__NextSlide")
+        if next_button.count() == 0:
+            next_button = block.locator('button[aria-label="Next"]')
+        if next_button.count() == 0:
+            continue
+        discovered: dict[str, str] = {}
+        slide_status = block.locator('[aria-live="polite"]').first
+        for _ in range(image_count + 1):
+            for image_index in range(image_count):
+                image = images.nth(image_index)
+                source = image.get_attribute("src")
+                alternative = image.get_attribute("alt") or str(image_index)
+                if source:
+                    discovered[alternative] = source
+            previous_status = slide_status.inner_text() if slide_status.count() else ""
+            advanced = False
+            for _attempt in range(3):
+                try:
+                    next_button.first.evaluate("element => element.click()")
+                    for _poll in range(10):
+                        page.wait_for_timeout(50)  # type: ignore[attr-defined]
+                        if not previous_status or slide_status.inner_text() != previous_status:
+                            advanced = True
+                            break
+                    if advanced:
+                        break
+                except Exception:
+                    continue
+            if not advanced and previous_status:
+                break
+        for image_index in range(image_count):
+            image = images.nth(image_index)
+            alternative = image.get_attribute("alt") or str(image_index)
+            source = discovered.get(alternative)
+            if source:
+                image.evaluate("(element, value) => element.setAttribute('data-emily-src', value)", source)
+    page.wait_for_timeout(300)  # type: ignore[attr-defined]
+
+
 def _default_page_loader(url: str, headed: bool, timeout_seconds: int) -> tuple[str, str, bytes | None]:
     try:
         from playwright.sync_api import TimeoutError as PlaywrightTimeout
@@ -80,6 +127,7 @@ def _default_page_loader(url: str, headed: bool, timeout_seconds: int) -> tuple[
             visible_text = page.locator("body").inner_text(timeout=timeout_ms).lower()
             if any(marker in visible_text for marker in ("captcha", "access denied", "verify you are human")):
                 raise MatcherError(ErrorCategory.BLOCKED, "The public booking engine blocked automated access")
+            _hydrate_gallery_images(page)
             html = page.content()
             screenshot = page.screenshot(full_page=True)
             return html, page.url, screenshot
@@ -159,4 +207,3 @@ class BookingClient:
         if last_error is not None:
             raise last_error
         raise MatcherError(ErrorCategory.INTERNAL, "Booking search failed without a reported cause")
-
