@@ -111,3 +111,8 @@ def test_cache_key_changes_with_child_age(tmp_path) -> None:
         make_request(children=1, child_ages=[8])
     )
 
+
+def test_cache_key_changes_with_interface_language(tmp_path) -> None:
+    cache = DiskCache(tmp_path, ttl_seconds=300)
+
+    assert cache.key_for(make_request(language="en")) != cache.key_for(make_request(language="uk"))

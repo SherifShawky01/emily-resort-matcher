@@ -62,15 +62,14 @@ def _hydrate_gallery_images(page: object) -> None:
             next_button = block.locator('button[aria-label="Next"]')
         if next_button.count() == 0:
             continue
-        discovered: dict[str, str] = {}
+        discovered: dict[int, str] = {}
         slide_status = block.locator('[aria-live="polite"]').first
         for _ in range(image_count + 1):
             for image_index in range(image_count):
                 image = images.nth(image_index)
                 source = image.get_attribute("src")
-                alternative = image.get_attribute("alt") or str(image_index)
                 if source:
-                    discovered[alternative] = source
+                    discovered[image_index] = source
             previous_status = slide_status.inner_text() if slide_status.count() else ""
             advanced = False
             for _attempt in range(3):
@@ -87,10 +86,19 @@ def _hydrate_gallery_images(page: object) -> None:
                     continue
             if not advanced and previous_status:
                 break
+        if len(discovered) != image_count:
+            raise MatcherError(
+                ErrorCategory.EXTRACTION,
+                "Could not verify the complete public room gallery",
+                details={
+                    "room_index": room_index,
+                    "expected_images": image_count,
+                    "captured_images": len(discovered),
+                },
+            )
         for image_index in range(image_count):
             image = images.nth(image_index)
-            alternative = image.get_attribute("alt") or str(image_index)
-            source = discovered.get(alternative)
+            source = discovered.get(image_index)
             if source:
                 image.evaluate("(element, value) => element.setAttribute('data-emily-src', value)", source)
     page.wait_for_timeout(300)  # type: ignore[attr-defined]

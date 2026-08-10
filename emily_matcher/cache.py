@@ -27,6 +27,7 @@ class DiskCache:
             "rooms": request.rooms,
             "currency": request.currency,
             "promo_code": request.promo_code,
+            "language": request.language,
         }
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
         return hashlib.sha256(raw).hexdigest()
@@ -54,4 +55,3 @@ class DiskCache:
         temporary = path.with_suffix(f".{os.getpid()}.tmp")
         temporary.write_text(result.model_dump_json(indent=2), encoding="utf-8")
         temporary.replace(path)
-

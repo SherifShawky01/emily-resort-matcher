@@ -281,4 +281,3 @@ def parse_query(text: str, overrides: dict[str, Any] | None = None, today: date 
     except ValidationError as exc:
         messages = "; ".join(error["msg"] for error in exc.errors())
         raise MatcherError(ErrorCategory.VALIDATION, messages, details={"errors": exc.errors()}) from exc
-

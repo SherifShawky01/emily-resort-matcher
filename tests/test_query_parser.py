@@ -81,4 +81,3 @@ def test_missing_dates_fail_with_structured_error() -> None:
 def test_past_checkin_is_rejected() -> None:
     with pytest.raises(MatcherError, match="past"):
         parse_query("2 adults, August 1-3 2026", today=TODAY)
-

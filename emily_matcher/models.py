@@ -188,4 +188,3 @@ class SearchResult(BaseModel):
         if self.status == "no_availability" and self.offers:
             raise ValueError("no_availability results cannot contain offers")
         return self
-

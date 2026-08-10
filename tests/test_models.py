@@ -47,4 +47,3 @@ def test_rate_plan_rejects_non_positive_prices() -> None:
             currency="UAH",
             checked_at=datetime.now(timezone.utc),
         )
-
