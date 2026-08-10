@@ -109,7 +109,7 @@ def _parse_price(text: str, currency: str) -> Decimal:
     match = re.search(r"(?:₴|€|\$|£|UAH|EUR|USD|GBP)?\s*([\d][\d\s,.]*)", text)
     if not match:
         raise _fail("Could not parse a public rate price", value=text)
-    value = match.group(1).replace(" ", "").replace(",", "")
+    value = re.sub(r"[\s,]", "", match.group(1))
     try:
         price = Decimal(value)
     except InvalidOperation as exc:

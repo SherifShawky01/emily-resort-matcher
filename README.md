@@ -64,3 +64,13 @@ Run `python -m emily_matcher search --help` for every explicit option.
 - `1`: internal failure.
 
 Public websites and availability can change at any time, so no scraper can truthfully guarantee uninterrupted operation. This tool's reliability contract is to return verified live data or a clear failure—never fabricated or silently stale results. Booking must be completed on the official page linked in the output.
+
+## Tests
+
+```powershell
+python -m pytest -m "not live" -q
+$env:EMILY_LIVE_TESTS="1"
+python -m pytest -m live -q
+```
+
+Live tests are opt-in because they open the real public booking page and traverse its galleries. They remain read-only.

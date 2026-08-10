@@ -55,7 +55,7 @@ def _hydrate_gallery_images(page: object) -> None:
     room_blocks = page.locator("section.RoomResultBlock")  # type: ignore[attr-defined]
     for room_index in range(room_blocks.count()):
         block = room_blocks.nth(room_index)
-        images = block.locator('img[alt^="Room"]')
+        images = block.locator(".SpringImageCarousel img")
         image_count = images.count()
         next_button = block.locator("button.SpringImageCarousel__NextSlide")
         if next_button.count() == 0:

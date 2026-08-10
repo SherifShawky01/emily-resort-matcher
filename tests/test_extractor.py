@@ -70,6 +70,20 @@ def test_extracts_definitive_no_availability() -> None:
     assert result.offers == []
 
 
+def test_extracts_ukrainian_price_with_nonbreaking_thousands_and_suffix_symbol() -> None:
+    html = fixture("booking_available.html").replace(
+        "₴ <span>54,700</span>",
+        "<span>54&nbsp;700</span> ₴",
+        1,
+    )
+    ukrainian_request = request().model_copy(update={"language": "uk"})
+    ukrainian_url = QUERY_URL.replace("lang=EN", "lang=UK")
+
+    result = extract_search_result(html, ukrainian_url, ukrainian_request, CHECKED_AT)
+
+    assert result.offers[0].rates[0].price == Decimal("54700")
+
+
 def test_rejects_response_for_different_search_context() -> None:
     wrong_url = QUERY_URL.replace("out=2026-08-22", "out=2026-08-23")
 
