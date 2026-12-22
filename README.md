@@ -2,12 +2,24 @@
 
 A read-only Python command-line tool that queries Emily Resort's public booking page, verifies the exact search context, extracts current rooms, rates and public gallery images, then ranks the best matches. It supports English and Ukrainian requests.
 
+`Python` · `Playwright` · `pytest`
+
+```
+"Two adults, 20-22 August 2027, lake view, refundable, under 60000 UAH"
+        │
+        ▼
+query parser ─► booking page (Playwright) ─► extractor + context check ─► matcher ─► table, JSON or CSV
+                                                      │
+                                                      └─ anything unverified ─► clear error, never a guess
+```
+
 It never creates, changes, or cancels a reservation. A result is reported only when the public page can be verified; blocks, timeouts, or changed markup produce an explicit error instead of guessed availability.
 
 ## Windows setup
 
 ```powershell
-cd D:\emily-resort-matcher
+git clone https://github.com/SherifShawky01/emily-resort-matcher
+cd emily-resort-matcher
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
@@ -74,3 +86,16 @@ python -m pytest -m live -q
 ```
 
 Live tests are opt-in because they open the real public booking page and traverse its galleries. They remain read-only.
+
+## Project layout
+
+| Module | Role |
+|---|---|
+| `query_parser.py` | English and Ukrainian requests to structured dates, guests, budget and preferences |
+| `booking_client.py` | Drives the public booking page |
+| `extractor.py` | Rooms, rates and galleries from the rendered page |
+| `matcher.py` | Hard filters and explainable weighted ranking |
+| `cache.py`, `images.py`, `diagnostics.py` | Short-lived cache, safe image downloads, saved evidence when a page cannot be read |
+| `cli.py`, `formatter.py` | Command line and output formats |
+
+This is an independent project. It is not affiliated with or endorsed by Emily Resort or SimpleBooking.
